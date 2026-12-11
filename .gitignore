@@ -1,0 +1,21 @@
+.runtime/
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local database exports and backup files
+*.sql
+!/example.sql
+*.sql.gz
+*.sql.gz.enc
+*.sql.gz.enc.partial
+*.sql.gz.json
+backup.key

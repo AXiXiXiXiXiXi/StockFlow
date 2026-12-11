@@ -1,0 +1,48 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	storage file_system {
+		root "@TLS_DIR@"
+	}
+	log {
+		output file "@LOG_DIR@/caddy.log" {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://@LAN_ADDRESS@ {
+	bind @LAN_ADDRESS@
+	tls internal
+
+	@outside not remote_ip @LAN_CIDR@
+	@gateway remote_ip @GATEWAY@
+	@api path /api/v1/*
+	@assets path /assets/*
+	route {
+		respond @outside 403
+		respond @gateway 403
+		header {
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			Referrer-Policy "same-origin"
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'"
+			-Server
+		}
+		handle @api {
+			reverse_proxy 127.0.0.1:38005
+		}
+		handle {
+			root * "@STATIC_DIR@"
+			header Cache-Control "no-cache"
+			header @assets Cache-Control "public, max-age=31536000, immutable"
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}

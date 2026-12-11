@@ -1,0 +1,239 @@
+:root {
+  --sf-dialog-mask: rgb(0 0 0 / 42%);
+  --sf-dialog-timing: 0.5s cubic-bezier(.34, 1.56, .64, 1);
+  --sf-motion-press: 90ms;
+  --sf-motion-state: 140ms;
+  --sf-motion-enter: 180ms;
+  --sf-motion-exit: 120ms;
+  --sf-motion-ambient: 240ms;
+  --sf-ease-press: cubic-bezier(.2, 0, .2, 1);
+  --sf-ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --sf-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --sf-delay-none: 0ms;
+  --sf-delay-ambient: 40ms;
+}
+
+.el-button,
+.el-button.is-text:not(.is-disabled):focus-visible,
+.action-link,
+.secondary-link,
+.mobile-menu {
+  transition: transform var(--sf-motion-press) var(--sf-ease-press);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .el-button:active:not(:disabled):not(.is-disabled):not(.is-loading),
+  .action-link:active,
+  .secondary-link:active,
+  .mobile-menu:active {
+    transform: scale(.98);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .nav-link > svg {
+    transition: transform var(--sf-motion-state) var(--sf-ease-enter);
+  }
+
+  .nav-link:hover:not(.router-link-exact-active):not(.nav-link-section) > svg {
+    transform: translateX(2px);
+  }
+}
+
+/* ElDialog applies Vue's named transition to its overlay. The native sheet
+   uses the same timing on its top-layer backdrop and on the sheet itself. */
+.el-overlay.el-modal-dialog { background-color: var(--sf-dialog-mask); }
+.el-modal-dialog:is(.dialog-enter-active, .dialog-leave-active),
+.trend-sheet:is(.dialog-enter-active, .dialog-leave-active)::backdrop {
+  transition: background-color var(--sf-dialog-timing);
+}
+.el-modal-dialog:is(.dialog-enter-from, .dialog-leave-to),
+.trend-sheet:is(.dialog-enter-from, .dialog-leave-to)::backdrop {
+  background-color: transparent;
+}
+:is(.dialog-enter-active, .dialog-leave-active) .el-dialog,
+.trend-sheet:is(.dialog-enter-active, .dialog-leave-active) {
+  transform-origin: center;
+  transition: transform var(--sf-dialog-timing), opacity var(--sf-dialog-timing);
+}
+:is(.dialog-enter-from, .dialog-leave-to) .el-dialog,
+.trend-sheet:is(.dialog-enter-from, .dialog-leave-to) {
+  transform: scale(.85);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Set the button-relative start position before Vue releases the first frame. */
+  .catalog-create-overlay.dialog-enter-from .el-dialog {
+    transition: none;
+  }
+  .catalog-create-overlay:is(.dialog-enter-from, .dialog-leave-to) .el-dialog {
+    transform: translate(var(--create-x, 0px), var(--create-y, 0px)) scale(.85);
+  }
+  .order-create-page:is(.order-form-enter-active, .order-form-leave-active) {
+    transform-origin: center top;
+    transition: transform var(--sf-dialog-timing), opacity var(--sf-dialog-timing);
+  }
+  .order-create-page:is(.order-form-enter-from, .order-form-leave-to) {
+    transform: translateY(28px) scale(.975);
+    opacity: 0;
+  }
+  .order-create-page.order-form-leave-active { pointer-events: none; }
+}
+
+.el-loading-mask {
+  transition: opacity var(--sf-motion-state) var(--sf-ease-enter);
+}
+
+.el-loading-spinner .path {
+  animation: none;
+  will-change: auto;
+}
+
+.data-table .el-table__cell {
+  transition: none;
+}
+
+.sf-report-number {
+  animation: sf-number-refresh var(--sf-motion-state) var(--sf-ease-enter) both;
+}
+
+.login-form > h1,
+.workspace-queues {
+  animation: sf-content-in var(--sf-motion-enter) var(--sf-ease-enter) both;
+}
+
+@media (max-width: 700px) {
+  .sf-drawer-enter-active,
+  .sf-scrim-enter-active {
+    --sf-layer-time: var(--sf-motion-enter);
+    --sf-layer-ease: var(--sf-ease-enter);
+  }
+
+  .sf-drawer-leave-active,
+  .sf-scrim-leave-active {
+    --sf-layer-time: var(--sf-motion-exit);
+    --sf-layer-ease: var(--sf-ease-exit);
+    pointer-events: none;
+  }
+
+  .sf-drawer-enter-active,
+  .sf-drawer-leave-active {
+    transition: transform var(--sf-layer-time) var(--sf-layer-ease),
+                opacity var(--sf-layer-time) var(--sf-layer-ease);
+  }
+
+  .sf-scrim-enter-active,
+  .sf-scrim-leave-active {
+    transition: opacity var(--sf-layer-time) var(--sf-layer-ease);
+  }
+
+  .sf-drawer-enter-from,
+  .sf-drawer-leave-to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  .sf-scrim-enter-from,
+  .sf-scrim-leave-to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .login-art {
+    animation: sf-art-in var(--sf-motion-ambient) var(--sf-ease-enter) var(--sf-delay-ambient) both;
+  }
+}
+
+@keyframes sf-number-refresh { from { opacity: .78; } }
+@keyframes sf-content-in { from { opacity: .88; transform: translateY(4px); } }
+@keyframes sf-art-in { from { opacity: .72; transform: translateY(3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sf-motion-press: 0ms;
+    --sf-motion-state: 0ms;
+    --sf-motion-enter: 0ms;
+    --sf-motion-exit: 0ms;
+    --sf-motion-ambient: 0ms;
+    --sf-delay-ambient: var(--sf-delay-none);
+  }
+
+  /* Cover default Element Plus transitions outside the custom motion rules. */
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    transition: none !important;
+  }
+
+  .login-form > h1,
+  .workspace-queues,
+  .sf-report-number,
+  .login-art,
+  .el-loading-spinner .circular,
+  .el-icon.is-loading {
+    animation: none;
+  }
+
+  .sf-drawer-enter-from,
+  .sf-drawer-leave-to {
+    transform: none;
+  }
+}
+
+.animated-figure { display: inline-block; font-variant-numeric: tabular-nums; }
+.trend-actions, .sheet-body header, .sheet-page label, .sheet-gauge { display: flex; align-items: center; gap: 12px; }
+.trend-capsule, .sheet-tabs button, .sheet-close {
+  font: inherit; cursor: pointer; border: 0; color: var(--strong); border-radius: 999px;
+}
+.trend-capsule { padding: 8px 16px; white-space: nowrap; background: var(--blue); color: white; }
+.trend-sheet {
+  position: fixed; inset: auto 0 12px; margin: 0 auto; width: min(460px, calc(100% - 20px));
+  padding: 0; border: 1px solid var(--line); border-radius: 22px; max-height: 90dvh;
+  box-shadow: 0 16px 60px #152e512e; color: var(--ink);
+  overscroll-behavior: contain;
+}
+.trend-sheet::backdrop { background-color: rgb(0 0 0 / 42%); }
+@media (prefers-reduced-motion: reduce) {
+  .trend-sheet::backdrop { transition: none !important; }
+}
+html:has(.trend-sheet[open]) { overflow: hidden; }
+.sheet-body { padding: 0 22px max(22px, env(safe-area-inset-bottom)); }
+.sheet-grip { display: grid; place-items: center; height: 34px; touch-action: none; cursor: grab; user-select: none; }
+.sheet-grip:active { cursor: grabbing; }
+.sheet-grip i { width: 42px; height: 5px; background: #bdcbd9; border-radius: 8px; }
+.sheet-body header, .sheet-page label { justify-content: space-between; }
+.sheet-close { width: 36px; height: 36px; background: var(--canvas); font-size: 21px; }
+.sheet-tabs { display: inline-flex; padding: 4px; gap: 4px; margin: 16px 0; border-radius: 24px; background: var(--canvas); }
+.sheet-tabs button { padding: 7px 14px; background: transparent; }
+.sheet-tabs button[aria-pressed=true] { background: var(--surface); box-shadow: 0 1px 4px #233f5b21; }
+.sheet-stack { display: grid; isolation: isolate; overflow: hidden; }
+.sheet-page { grid-area: 1 / 1; padding: 16px; border-radius: 16px; background: var(--canvas); min-height: 205px; }
+.sheet-page input { width: 100%; height: 28px; margin: 8px 0; accent-color: var(--blue); touch-action: none; }
+.sheet-page input::-webkit-slider-thumb { transform: translateX(var(--stretch)); }
+.sheet-page input::-moz-range-thumb { transform: translateX(var(--stretch)); }
+.sheet-gauge svg { width: 90px; }
+.sheet-gauge strong { display: block; color: var(--blue); font-size: 20px; }
+.sheet-page dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 16px 0 0; gap: 10px; }
+.sheet-page dt, .sheet-gauge { color: var(--muted); font-size: 13px; }
+.sheet-page dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  :root { --sf-spring: linear(0,.14,.42,.70,.91,1.025,1.062,1.053,1.027,1.004,.993,.995,1); }
+  .el-button, .action-link, .secondary-link, .mobile-menu, .trend-capsule, .sheet-tabs button, .sheet-close {
+    transition: transform 380ms var(--sf-spring);
+  }
+  .el-button:active:not(:disabled):not(.is-disabled):not(.is-loading), .action-link:active,
+  .secondary-link:active, .mobile-menu:active, .trend-capsule:active, .sheet-tabs button:active, .sheet-close:active {
+    transform: scale(1.035,.926); transition: transform 75ms ease-out;
+  }
+  .report-kpi { animation: sf-card-arrive 480ms var(--card-spring,var(--sf-spring)) var(--card-delay,0ms) backwards; }
+  .report-kpi:nth-child(2) { --card-delay: 50ms; --card-spring: linear(0,.19,.55,.86,1.02,1.05,1.025,1.002,.997,1); }
+  .report-kpi:nth-child(3) { --card-delay: 100ms; --card-spring: linear(0,.13,.44,.74,.95,1.045,1.065,1.034,1.005,.994,1); }
+  .report-kpi:nth-child(4) { --card-delay: 150ms; --card-spring: linear(0,.21,.57,.86,.999,1.035,1.02,1.004,.998,1); }
+  .sf-layer-enter-active { z-index: 1; transition: transform 420ms var(--sf-spring), opacity 190ms ease; }
+  .sf-layer-leave-active { pointer-events: none; transition: transform 300ms ease, opacity 220ms ease; }
+  .sf-layer-enter-from { opacity: 0; transform: translateX(24px) scale(.96); }
+  .sf-layer-leave-to { opacity: 0; transform: translateX(-14px) scale(.95); }
+}
+@keyframes sf-card-arrive { from { opacity: 0; transform: translateY(17px) scale(.975); } to { opacity: 1; transform: none; } }
